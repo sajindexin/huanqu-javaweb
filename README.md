@@ -25,6 +25,19 @@
 
 本模块提供注册登录、个人资料、站内通知、账号管理、物品审核、举报处理、分类和统计。账号入口在 `frontend/app.js`，管理后台在 `frontend/admin.js`。后台从 `GET /api/admin/dashboard` 获取审核和分类数据，可独立于置换广场运行。
 
+### 工作一验收材料
+
+[用户与系统管理报告](docs/报告/1-用户与系统管理.docx)
+
+| 验收环节 | 页面截图 | 核对内容 |
+| --- | --- | --- |
+| 账号注册与登录 | [注册](docs/验收截图/register.png) · [登录](docs/验收截图/login.png) | 注册时填写昵称、账号和密码，登录时使用账号和密码 |
+| 个人资料 | [个人中心](docs/验收截图/profile.png) · [编辑资料](docs/验收截图/补充-profile.png) | 查看昵称与账号，修改简介或更换头像 |
+| 物品审核 | [审核队列](docs/验收截图/admin.png) · [补充截图](docs/验收截图/补充-admin.png) | 查看待审核数量及通过、退回操作入口 |
+| 数据统计 | [分类分布](docs/验收截图/stats.png) · [补充截图](docs/验收截图/补充-stats.png) | 对照各分类在架数量与后台在架总数 |
+
+报告与截图来自完整项目的验收记录，截图中的数据随演示场次变化。报告中的 16 项测试对应完整项目的 `PlatformTest`。本仓库的 [AccountAdminTest](backend/src/test/java/campus/AccountAdminTest.java) 包含 5 项用户与系统管理集成测试。
+
 ### 本地运行
 
 1. 准备 JDK 17、Maven 3.9 和 MySQL 8。创建空库 `swap_course`，使用环境变量 `DB_USER`、`DB_PASSWORD` 配置该库的连接账号。可选变量包括 `DB_HOST`、`DB_PORT`、`DB_NAME`。

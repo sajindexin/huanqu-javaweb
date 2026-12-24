@@ -21,6 +21,32 @@
 
 详细说明见 [`docs/模块说明.md`](docs/模块说明.md)。
 
+## 二手物品管理（工作二）
+
+本模块负责闲置物品的发布、广场浏览与个人管理：支持多图发布并记录成色和交换条件，支持分类浏览及按成色、地点筛选，支持收藏切换、上下架与删除，编辑后重新送审并使相关待处理申请失效。
+
+| 分层 | 文件 |
+| --- | --- |
+| controller | `backend/src/main/java/campus/controller/MarketController.java` |
+| service | `backend/src/main/java/campus/service/MarketService.java` |
+| entity / mapper | `entity/Item.java`、`entity/Category.java`、`mapper/ItemMapper.java`、`mapper/CategoryMapper.java` |
+| 数据库 | `database/item-schema.sql`（items / categories / item_images / favorites / reports） |
+| 前端片段 | `frontend/item-market.js`（广场、筛选、详情、发布编辑、收藏与管理） |
+| 集成测试 | `backend/src/test/java/campus/ItemMarketTest.java` |
+
+详细说明见 [`docs/二手物品管理说明.md`](docs/二手物品管理说明.md)。
+
+### 工作二验收材料
+
+[二手物品管理报告](docs/报告/2-二手物品管理.docx)
+
+| 验收环节 | 页面截图 | 核对内容 |
+| --- | --- | --- |
+| 分类浏览与筛选 | [置换广场](docs/验收截图/home.png) | 分类入口、成色筛选、搜索框与物品卡片上的成色、换物心愿和地点 |
+| 分页浏览 | [最后一页](docs/验收截图/page5.png) | 每页 8 件、共 5 页 40 件的分页结果 |
+
+报告中的 16 项测试对应完整项目的 `PlatformTest`；本仓库的 [ItemMarketTest](backend/src/test/java/campus/ItemMarketTest.java) 包含 4 组二手物品管理集成测试，覆盖组合筛选、多图发布、审核可见性、收藏与举报、上下架、编辑重审及申请失效。运行方式与 `AccountAdminTest` 相同。
+
 ## 用户与系统管理
 
 本模块提供注册登录、个人资料、站内通知、账号管理、物品审核、举报处理、分类和统计。账号入口在 `frontend/app.js`，管理后台在 `frontend/admin.js`。后台从 `GET /api/admin/dashboard` 获取审核和分类数据，可独立于置换广场运行。

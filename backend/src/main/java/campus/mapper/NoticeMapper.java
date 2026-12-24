@@ -17,4 +17,7 @@ public interface NoticeMapper extends BaseMapper<Notice> {
 
   @Update("update notices set seen=true where user_id=#{uid}")
   void markRead(long uid);
+
+  @Update("update notices set seen=true where id=#{id} and user_id=#{uid}")
+  int markOneRead(long id, long uid);
 }

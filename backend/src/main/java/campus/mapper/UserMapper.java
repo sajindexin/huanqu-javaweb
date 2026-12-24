@@ -12,6 +12,17 @@ public interface UserMapper extends BaseMapper<User> {
   @Select("select count(*) from user_roles where user_id=#{id} and role_id=2")
   int isAdmin(long id);
 
+  /** 是否审核员：管理员(2)或审核员(3)。 */
+  @Select("select count(*) from user_roles where user_id=#{id} and role_id in (2,3)")
+  int isAuditor(long id);
+
+  /** 是否运营：管理员(2)或运营(4)。 */
+  @Select("select count(*) from user_roles where user_id=#{id} and role_id in (2,4)")
+  int isOperator(long id);
+
+  @Select("select count(*) from user_roles where user_id=#{id} and role_id=#{role}")
+  int hasRole(long id, int role);
+
   @Select("select count(*) from users where id=#{id} and enabled and version=#{version}")
   int validSession(long id, int version);
 
@@ -20,6 +31,15 @@ public interface UserMapper extends BaseMapper<User> {
 
   @Select("select id,username,nickname,bio,avatar from users where id=#{uid}")
   Map<String, Object> profile(long uid);
+
+  @Select("select id,username,nickname,bio,avatar from users where id=#{id}")
+  Map<String, Object> publicProfile(long id);
+
+  @Select("select count(*) from reviews where recipient=#{uid}")
+  int receivedReviewCount(long uid);
+
+  @Select("select coalesce(round(avg(stars),1),0) from reviews where recipient=#{uid}")
+  Object avgStars(long uid);
 
   @Select(
       "select r.*,u.nickname from reviews r join users u on u.id=r.author where recipient=#{uid}"
@@ -58,6 +78,6 @@ public interface UserMapper extends BaseMapper<User> {
   @Select("select count(*) from roles")
   int roles();
 
-  @Insert("insert into roles values(1,'USER'),(2,'ADMIN')")
+  @Insert("insert into roles values(1,'USER'),(2,'ADMIN'),(3,'AUDITOR'),(4,'OPERATOR')")
   void initRoles();
 }

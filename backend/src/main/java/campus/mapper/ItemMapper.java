@@ -62,6 +62,12 @@ public interface ItemMapper extends BaseMapper<Item> {
           + " recipient=#{owner} order by r.created desc")
   List<Map<String, Object>> reviews(long owner);
 
+  @Select("select count(*) from items where owner_id=#{uid} and status<>'DELETED'")
+  int mineCount(long uid);
+
+  @Select("select count(*) from items where category_id=#{cid} and status='LIVE'")
+  int liveCountByCategory(long cid);
+
   @Select("select count(*) from item_images where item_id=#{id} and url=#{url}")
   int hasImage(long id, String url);
 

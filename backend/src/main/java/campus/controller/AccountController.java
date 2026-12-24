@@ -131,4 +131,25 @@ public class AccountController {
   public void read(@Parameter(hidden = true) @RequestAttribute long uid) {
     service.read(uid);
   }
+
+  @SecurityRequirement(name = "Bearer")
+  @Operation(summary = "单条通知标为已读")
+  @PostMapping("/api/notices/{id}/read")
+  public void readOne(
+      @Parameter(hidden = true) @RequestAttribute long uid, @PathVariable long id) {
+    service.readOne(uid, id);
+  }
+
+  @SecurityRequirement(name = "Bearer")
+  @Operation(summary = "我的交易统计")
+  @GetMapping("/api/my/stats")
+  public Object myStats(@Parameter(hidden = true) @RequestAttribute long uid) {
+    return service.myStats(uid);
+  }
+
+  @Operation(summary = "查看他人公开主页与收到的评价")
+  @GetMapping("/api/users/{id}")
+  public Object publicProfile(@PathVariable long id) {
+    return service.publicProfile(id);
+  }
 }

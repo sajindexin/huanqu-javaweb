@@ -42,11 +42,21 @@ public class Access implements HandlerInterceptor, WebMvcConfigurer {
     return db.isAdmin(id) > 0;
   }
 
+  public boolean auditor(long id) {
+    return db.isAuditor(id) > 0;
+  }
+
+  public boolean operator(long id) {
+    return db.isOperator(id) > 0;
+  }
+
   public boolean preHandle(HttpServletRequest req, HttpServletResponse res, Object handler) {
     String path = req.getRequestURI();
     boolean guest =
         Set.of("/api/login", "/api/register", "/api/categories", "/api/items").contains(path)
-            || path.matches("/api/items/[0-9]+");
+            || path.matches("/api/items/[0-9]+(/reviews)?")
+            || path.matches("/api/categories/[0-9]+")
+            || path.matches("/api/users/[0-9]+");
     String auth = req.getHeader("Authorization");
     long id = 0;
     if (auth != null && auth.startsWith("Bearer ")) {
@@ -60,7 +70,7 @@ public class Access implements HandlerInterceptor, WebMvcConfigurer {
     }
     if (id == 0 && (!guest || auth != null))
       throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "登录已失效，请重新登录");
-    if (path.startsWith("/api/admin/")) allow(admin(id));
+    if (path.startsWith("/api/admin/")) allow(admin(id) || auditor(id) || operator(id));
     req.setAttribute("uid", id);
     return true;
   }

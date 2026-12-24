@@ -88,6 +88,18 @@ public class MarketController {
     service.favorite(uid, id);
   }
 
+  @Operation(summary = "分类详情与在架物品数")
+  @GetMapping("/categories/{id}")
+  public Object category(@PathVariable long id) {
+    return service.category(id);
+  }
+
+  @Operation(summary = "某物品发布者收到的评价")
+  @GetMapping("/items/{id}/reviews")
+  public Object ownerReviews(@PathVariable long id) {
+    return service.ownerReviews(id);
+  }
+
   @SecurityRequirement(name = "Bearer")
   @Operation(summary = "举报违规物品")
   @PostMapping("/report/{id}")

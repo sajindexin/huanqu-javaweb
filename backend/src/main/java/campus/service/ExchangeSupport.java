@@ -5,12 +5,16 @@ import static campus.service.Rules.*;
 import campus.entity.*;
 import campus.mapper.*;
 import java.util.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /** 跨模块共用的写入规则。调用方负责开启事务，失效与通知随主业务一同提交。 */
 @Service
 public class ExchangeSupport {
+  private static final Logger log = LoggerFactory.getLogger(ExchangeSupport.class);
+
   private final OfferMapper offers;
   private final NoticeMapper notices;
 
@@ -53,6 +57,7 @@ public class ExchangeSupport {
       String text = "物品状态变化，「" + r.get("title") + "」的置换申请已失效。";
       notify(num(r, "x"), text);
       notify(num(r, "y"), text);
+      log.info("申请 {} 因物品状态变化失效", num(r, "id"));
     }
   }
 }

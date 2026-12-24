@@ -9,12 +9,16 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.io.*;
 import java.util.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /** 物品与收藏业务规则与事务边界。 */
 @Service
 public class MarketService {
+  private static final Logger log = LoggerFactory.getLogger(MarketService.class);
+
   private final ItemMapper items;
   private final CategoryMapper categories;
   private final AccountService accounts;
@@ -37,6 +41,18 @@ public class MarketService {
   /** 分类列表。 */
   public Object categories() {
     return categories.selectList(Wrappers.<Category>query().orderByAsc("id"));
+  }
+
+  /** 分类详情与在架物品数。 */
+  public Object category(long id) {
+    var c = require(categories.selectById(id));
+    return Map.of("id", c.id, "name", c.name, "liveItems", items.liveCountByCategory(id));
+  }
+
+  /** 某件物品发布者收到的评价。 */
+  public Object ownerReviews(long itemId) {
+    var item = require(items.selectById(itemId));
+    return items.reviews(item.ownerId);
   }
 
   /** 关键词、分类、成色、地点组合分页。 */
@@ -115,6 +131,7 @@ public class MarketService {
       items.removeImages(id);
     }
     for (int i = 0; i < images.size(); i++) items.addImage(id, i, images.get(i).toString());
+    log.info("物品发布/编辑 id={} 用户={} title={}", id, uid, title);
     return Map.of("id", id);
   }
 
@@ -146,16 +163,22 @@ public class MarketService {
         };
     support.expire(id);
     items.transition(next, id);
+    log.info("物品 {} 状态流转为 {} 操作人={}", id, next, uid);
   }
 
   /** 切换收藏。 */
   @Transactional
   public void favorite(long uid, long id) {
     support.lock();
+    boolean added;
     if (items.removeFavorite(uid, id) == 0) {
       check(items.available(id) == 1, "物品已下架");
       items.addFavorite(uid, id);
+      added = true;
+    } else {
+      added = false;
     }
+    log.info("收藏{} 物品={} 用户={}", added ? "添加" : "取消", id, uid);
   }
 
   /** 举报违规物品。 */
@@ -169,5 +192,6 @@ public class MarketService {
         "无法举报该物品");
     check(items.outstanding(uid, id) == 0, "举报正在处理中");
     items.report(uid, id, field(body, "reason", 240));
+    log.info("举报物品 {} 用户={}", id, uid);
   }
 }

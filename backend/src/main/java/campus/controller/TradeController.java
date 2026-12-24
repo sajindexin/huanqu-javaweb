@@ -25,6 +25,14 @@ public class TradeController {
   }
 
   @SecurityRequirement(name = "Bearer")
+  @Operation(summary = "订单详情（参与者可见）")
+  @GetMapping("/deals/{id}")
+  public Object deal(
+      @Parameter(hidden = true) @RequestAttribute long uid, @PathVariable long id) {
+    return service.deal(uid, id);
+  }
+
+  @SecurityRequirement(name = "Bearer")
   @Operation(summary = "创建置换申请并保存快照")
   @PostMapping("/offers")
   public Object offer(

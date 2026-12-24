@@ -1,0 +1,8 @@
+.git
+docs
+**/target
+*.jar
+*.zip
+.idea
+*.iml
+*.log

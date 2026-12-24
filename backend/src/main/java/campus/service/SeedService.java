@@ -54,6 +54,7 @@ public class SeedService implements ApplicationRunner {
       throw new IllegalStateException("Set SWAP_ADMIN_PASSWORD");
     String[] names = {"管理员", "林小满", "陈一舟", "小鹿", "阿树"},
         accounts = {"admin", "lin", "zhou", "lu", "shu"};
+    int[] roles = {2, 1, 1, 3, 4};
     long[] ids = new long[6];
     for (int i = 0; i < (demo ? 5 : 1); i++) {
       User u = new User();
@@ -62,8 +63,7 @@ public class SeedService implements ApplicationRunner {
       u.passwordHash = access.encoder.encode(password);
       users.insert(u);
       ids[i + 1] = u.id;
-      users.grantRole(u.id, 1);
-      if (i == 0) users.grantRole(u.id, 2);
+      users.grantRole(u.id, roles[i]);
     }
     if (!demo) return;
     var rows =

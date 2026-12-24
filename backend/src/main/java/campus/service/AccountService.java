@@ -9,6 +9,8 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import java.io.*;
 import java.util.*;
 import javax.imageio.ImageIO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,13 +20,20 @@ import org.springframework.web.server.ResponseStatusException;
 /** 账号和通知业务规则与事务边界。 */
 @Service
 public class AccountService {
+  private static final Logger log = LoggerFactory.getLogger(AccountService.class);
+
   private final UserMapper users;
   private final NoticeMapper notices;
+  private final ItemMapper items;
+  private final OfferMapper offers;
   private final Access access;
 
-  public AccountService(UserMapper users, NoticeMapper notices, Access access) {
+  public AccountService(
+      UserMapper users, NoticeMapper notices, ItemMapper items, OfferMapper offers, Access access) {
     this.users = users;
     this.notices = notices;
+    this.items = items;
+    this.offers = offers;
     this.access = access;
   }
 
@@ -53,6 +62,7 @@ public class AccountService {
     check(users.selectCount(Wrappers.<User>query().eq("username", name)) == 0, "账号已被注册");
     long id = newUser(name, field(data, "nickname", 24), hash(data));
     users.grantRole(id, 1);
+    log.info("新用户注册 id={} username={}", id, name);
     return Map.of("token", access.issue(id, 0));
   }
 
@@ -68,6 +78,7 @@ public class AccountService {
         "账号或密码错误");
     var u = rows.get(0);
     check(u.enabled, "账号已禁用");
+    log.info("登录成功 id={} username={}", u.id, u.username);
     return Map.of("token", access.issue(u.id, u.version));
   }
 
@@ -83,6 +94,7 @@ public class AccountService {
   /** 退出并撤销令牌。 */
   public void logout(long uid) {
     users.revoke(uid);
+    log.info("退出登录 id={}", uid);
   }
 
   /** 验证旧密码并修改。 */
@@ -91,6 +103,7 @@ public class AccountService {
     var row = require(users.lockPassword(uid));
     check(access.encoder.matches(field(data, "old", 64), row), "原密码错误");
     users.changePassword(hash(data), uid);
+    log.info("修改密码 id={}", uid);
   }
 
   /** 更新昵称、头像和简介。 */
@@ -100,6 +113,7 @@ public class AccountService {
     check(bio.length() <= 160, "简介过长");
     check(avatar.isEmpty() || owned(uid, avatar), "头像无效");
     users.updateProfile(field(data, "nickname", 24), bio, avatar, uid);
+    log.info("更新个人资料 id={}", uid);
   }
 
   public boolean owned(long uid, String url) {
@@ -159,5 +173,30 @@ public class AccountService {
   /** 全部标为已读。 */
   public void read(long uid) {
     notices.markRead(uid);
+  }
+
+  /** 单条通知标为已读。 */
+  public void readOne(long uid, long id) {
+    check(notices.markOneRead(id, uid) == 1, "通知不存在");
+  }
+
+  /** 他人公开主页：资料、发布数、收到评价与均分。 */
+  public Object publicProfile(long id) {
+    var u = require(users.publicProfile(id));
+    u.put("items", items.mineCount(id));
+    u.put("reviewCount", users.receivedReviewCount(id));
+    u.put("avgStars", users.avgStars(id));
+    u.put("reviews", users.received(id));
+    return u;
+  }
+
+  /** 个人交易统计：发布数、待处理申请、收到评价、均分、未读数。 */
+  public Object myStats(long uid) {
+    return Map.of(
+        "items", items.mineCount(uid),
+        "waiting", offers.waitingCount(uid),
+        "reviewCount", users.receivedReviewCount(uid),
+        "avgStars", users.avgStars(uid),
+        "unread", notices.unread(uid));
   }
 }

@@ -28,6 +28,11 @@ public interface OfferMapper extends BaseMapper<Offer> {
   @Select(OFFERS + " where #{uid} in (a.owner_id,b.owner_id) order by o.id desc")
   List<Map<String, Object>> history(long uid);
 
+  @Select(
+      "select count(*) from offers o join items a on a.id=o.offered join items b on b.id=o.wanted"
+          + " where o.status='WAITING' and #{uid} in(a.owner_id,b.owner_id)")
+  int waitingCount(long uid);
+
   @Select(OFFERS + " where o.id=#{id}")
   Map<String, Object> findOffer(long id);
 

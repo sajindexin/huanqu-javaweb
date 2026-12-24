@@ -16,7 +16,7 @@ import org.springframework.context.annotation.*;
         @Info(
             title = "换趣校园置换平台",
             version = "2.0",
-            description = "先调用登录接口，再在授权区填入 JWT。每页 8 件。管理员接口需要 ADMIN 角色。"))
+            description = "先调用登录接口，再在授权区填入 JWT。每页 8 件。后台角色：ADMIN 全部权限，AUDITOR 审核物品与举报，OPERATOR 维护分类。"))
 @SecurityScheme(
     name = "Bearer",
     type = SecuritySchemeType.HTTP,

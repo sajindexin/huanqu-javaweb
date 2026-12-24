@@ -86,6 +86,8 @@ public class AccountService {
   public Object me(long uid) {
     var u = require(users.profile(uid));
     u.put("admin", access.admin(uid));
+    u.put("auditor", access.auditor(uid));
+    u.put("operator", access.operator(uid));
     u.put("unread", notices.unread(uid));
     u.put("reviews", users.received(uid));
     return u;

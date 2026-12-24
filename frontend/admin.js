@@ -15,7 +15,22 @@ async function admin() {
     await api("admin/dashboard"));
   cats = adminData.categories;
   const pending = items.filter((i) => i.status === "PENDING");
-  tab = tab || "items";
+  const visible = {
+    items: user?.auditor,
+    users: user?.admin,
+    reports: user?.auditor,
+    categories: user?.operator,
+    stats: user?.operator,
+  };
+  const names = {
+    items: "物品审核 " + pending.length,
+    users: "用户管理",
+    reports: "举报处理 " + reports.filter((r) => r.status === "OPEN").length,
+    categories: "分类管理",
+    stats: "数据统计",
+  };
+  const first = Object.keys(names).find((k) => visible[k]);
+  tab = visible[tab] ? tab : first;
   const metrics = {
     注册用户: users.length,
     上架物品: items.filter((i) => i.status === "LIVE").length,
@@ -115,7 +130,7 @@ async function admin() {
   )
     .map(([k, v]) => `<div>${k}<strong>${v}</strong></div>`)
     .join("")}</div>
- ${tabs({ items: "物品审核 " + pending.length, users: "用户管理", reports: "举报处理 " + reports.filter((r) => r.status === "OPEN").length, categories: "分类管理", stats: "数据统计" }, tab)}<section class="panel">${rows || empty()}</section>`;
+ ${tabs(Object.fromEntries(Object.entries(names).filter(([k]) => visible[k])), tab)}<section class="panel">${rows || empty()}</section>`;
 }
 
 function auditDetail(id) {

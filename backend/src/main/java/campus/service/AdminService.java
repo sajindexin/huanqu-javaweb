@@ -58,6 +58,7 @@ public class AdminService {
         "users", users.accounts(),
         "items", items.auditQueue(uid),
         "reports", items.reports(),
+        "categories", categories.selectList(Wrappers.<Category>query().orderByAsc("id")),
         "done", deals.selectCount(Wrappers.<Deal>query().eq("status", "DONE")),
         "active", deals.selectCount(Wrappers.<Deal>query().eq("status", "ACTIVE")),
         "offers", offers.selectCount(null));

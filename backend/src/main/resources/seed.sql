@@ -143,9 +143,11 @@ INSERT IGNORE INTO favorites(user_id,item_id) VALUES
   (3,39),
   (3,41);
 
--- 示例申请：陈一舟用物品 #13 申请交换林小满的物品 #17
-INSERT IGNORE INTO offers(offered,wanted,note,status,give_title,want_title,give_place,want_place,give_img,want_img) VALUES
-  (13,17,'耳机可以现场试听吗？周五下午图书馆见。','WAITING','深蓝简约双肩包','黑色头戴式无线耳机','东区图书馆','东区图书馆','/img/26.jpg','/img/0.jpg');
+-- 示例申请：陈一舟(id=3) 用物品 #13 申请交换林小满(id=2) 的物品 #17。
+-- 固定主键 id=1，INSERT IGNORE 命中主键冲突即跳过，保证脚本可重复执行不追加。
+INSERT IGNORE INTO offers(id,offered,wanted,note,status,give_title,want_title,give_place,want_place,give_img,want_img) VALUES
+  (1,13,17,'耳机可以现场试听吗？周五下午图书馆见。','WAITING','深蓝简约双肩包','黑色头戴式无线耳机','东区图书馆','东区图书馆','/img/26.jpg','/img/0.jpg');
 
-INSERT IGNORE INTO notices(user_id,body,seen) VALUES
-  (3,'「黑色头戴式无线耳机」收到陈一舟的置换申请。',FALSE);
+-- 通知接收人应为被申请人林小满(id=2)，固定主键 id=1 避免重复插入。
+INSERT IGNORE INTO notices(id,user_id,body,seen) VALUES
+  (1,2,'「黑色头戴式无线耳机」收到陈一舟的置换申请。',FALSE);

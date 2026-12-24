@@ -116,17 +116,19 @@ async function api(path, data) {
   if (!r.ok) throw Error(result.message || "请求未成功，请刷新后重试");
   return result;
 }
+/* 任一后台角色：管理员 / 审核员 / 运营人员。 */
+const staff = () => user && (user.admin || user.auditor || user.operator);
 async function refresh() {
   user = sessionStorage.token ? await api("me") : null;
-  const links = { home: "账号中心" };
-
-  if (user?.admin && typeof admin === "function") links.admin = "管理后台";
+  cats = await api("categories");
+  const links = { home: "置换广场", trades: "置换中心", mine: "我的闲置" };
+  if (staff() && typeof admin === "function") links.admin = "管理后台";
   $("#header").innerHTML =
     `<div class="wrap top"><a class="logo" href="#home" onclick="event.preventDefault();filter={};go('home')"><img src="/mark.svg">换趣</a>
  <nav>${Object.entries(links)
    .map(([k, t]) => btn(t, `go('${k}')`, "nav " + (page === k ? "active" : "")))
    .join("")}</nav>
- <div class="actions">
+ <div class="actions">${user ? btn("发布闲置", "edit()", "primary", "plus") : ""}
  ${user ? btn(user.unread ? `<b>${user.unread}</b>` : "", "go('notices')", "plain bell", "bell") + btn(avatar(user) + `<span class="nickname">${safe(user.nickname)}</span>`, "go('profile')", "plain personal") : btn("登录 / 注册", "auth()", "login")}</div></div>`;
   icons();
 }
@@ -135,7 +137,7 @@ function logged() {
   return !!user;
 }
 async function go(p = "home", t = "", keep = false) {
-  if (!["home", "notices", "profile", "admin"].includes(p)) p = "home";
+  if (!["home", "mine", "trades", "profile", "notices", "admin"].includes(p)) p = "home";
   if (p !== "home" && !sessionStorage.token) {
     auth();
     return;
@@ -143,8 +145,8 @@ async function go(p = "home", t = "", keep = false) {
   modal.close();
   page = p;
   tab = t;
-  if (p === "admin" && user && !user.admin) {
-    toast("仅管理员可访问");
+  if (p === "admin" && user && !staff()) {
+    toast("仅后台人员可访问");
     return go("home");
   }
   if (!keep) {
@@ -153,15 +155,12 @@ async function go(p = "home", t = "", keep = false) {
   }
   history.replaceState(null, "", "#" + p);
   await refresh();
-  if (p === "home") {
-    if (user) profile();
-    else main.innerHTML = `<section class="panel"><h1>换趣 · 校园闲置置换平台</h1>
-      <p>登录后可以管理个人资料、修改密码并查看消息。</p>
-      <div class="row">${btn("登录", "auth()", "primary")}${btn("注册账号", "auth(true)")}</div></section>`;
-  }
+  if (p === "home") await home();
+  if (p === "mine") await mine();
   if (p === "profile") profile();
+  if (p === "trades") await trades();
   if (p === "notices") await notices();
-  if (p === "admin") { if (!user?.admin || typeof admin !== "function") return go("home"); await admin(); }
+  if (p === "admin") { if (!staff() || typeof admin !== "function") return go("home"); await admin(); }
   icons();
 }
 window.onhashchange = () => go(location.hash.slice(1) || "home");
@@ -283,6 +282,15 @@ document.addEventListener("submit", async (e) => {
       sessionStorage.removeItem("token");
       await go("home");
       auth();
+      return;
+    }
+    if (url === "publish") {
+      d.images = photos;
+      await act(url, d, "已提交审核", "mine", "mine");
+      return;
+    }
+    if (url === "offers") {
+      await act(url, d, "申请已发出", "trades", "out");
       return;
     }
     if (url === "profile") d.avatar = photos[0] || "";
